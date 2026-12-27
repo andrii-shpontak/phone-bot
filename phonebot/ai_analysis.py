@@ -31,7 +31,9 @@ def generate_price_commentary(
     )
 
     if not api_key or api_key == "your_gemini_api_key_here":
-        _log("Gemini API key is missing or default placeholder. Using fallback commentary.")
+        _log(
+            "Gemini API key is missing or default placeholder. Using fallback commentary."
+        )
         return fallback
 
     prompt = (
