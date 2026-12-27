@@ -27,11 +27,11 @@ def handle_overview_command(client: TelegramClient, chat_id: str, gemini_key: st
     try:
         brent = fetch_yahoo_quote("BZ=F", "Brent Oil")
         btc = fetch_yahoo_quote("BTC-USD", "Bitcoin")
-        weather_days = fetch_mizhhiria_weather()
+        weather_days, hourly_list = fetch_mizhhiria_weather()
 
         brent_str = format_quote_text(brent, "🛢️")
         btc_str = format_quote_text(btc, "₿")
-        weather_str = format_weather_text(weather_days)
+        weather_str = format_weather_text(weather_days, hourly_list)
         ai_comment = generate_price_commentary(brent, btc, gemini_key)
 
         parts = [
