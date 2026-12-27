@@ -108,6 +108,6 @@ def format_weather_text(weather_days: List[DayWeather]) -> str:
         t_sign_min = "+" if day.temp_min > 0 else ""
         t_sign_max = "+" if day.temp_max > 0 else ""
         lines.append(
-            f"• `{day.date}`: {t_sign_min}{day.temp_min}°C … {t_sign_max}{day.temp_max}°C, вітер {day.wind_speed} м/с"
+            f"• {day.date}: {t_sign_min}{day.temp_min}°C … {t_sign_max}{day.temp_max}°C, опади: {day.precipitation}%"
         )
     return "\n".join(lines)

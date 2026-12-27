@@ -15,7 +15,7 @@ class TestWeather(unittest.TestCase):
         self.assertIn("2027-01-03", text)
         self.assertIn("-2°C", text)
         self.assertIn("+3°C", text)
-        self.assertIn("2.5 м/с", text)
+        self.assertIn("опади: 10%", text)
 
 
 if __name__ == "__main__":
