@@ -40,7 +40,8 @@ def generate_price_commentary(
         "Напиши українською мовою рівно 1-2 короткі речення з аналізом можливих причин такої зміни цін на ринку."
     )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
+    # Using v1 endpoint and gemini-1.5-flash
+    url = f"https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key={api_key}"
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
     request = urllib.request.Request(
         url,
@@ -48,7 +49,7 @@ def generate_price_commentary(
         headers={"Content-Type": "application/json"},
     )
     try:
-        _log("Sending request to Gemini API...")
+        _log("Sending request to Gemini API (v1 / gemini-1.5-flash)...")
         with urllib.request.urlopen(request, timeout=10) as response:
             result = json.load(response)
             candidates = result.get("candidates", [])
