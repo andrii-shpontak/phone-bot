@@ -27,9 +27,12 @@ class TelegramClient:
                 f"Telegram {method} failed: HTTP {error.code} {body}"
             ) from None
 
-    def send_message(self, text: str, chat_id: Optional[str] = None) -> None:
+    def send_message(self, text: str, chat_id: Optional[str] = None, parse_mode: Optional[str] = "Markdown") -> None:
         target_chat = chat_id if chat_id is not None else self.chat_id
-        self.api_call("sendMessage", {"chat_id": target_chat, "text": text})
+        payload: Dict[str, object] = {"chat_id": target_chat, "text": text}
+        if parse_mode:
+            payload["parse_mode"] = parse_mode
+        self.api_call("sendMessage", payload)
 
     def get_updates(self, offset: Optional[int], timeout: int) -> List[Dict[str, object]]:
         payload: Dict[str, object] = {"timeout": timeout}

@@ -1,9 +1,10 @@
 import json
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 
 @dataclass(frozen=True)
@@ -16,8 +17,18 @@ class DayWeather:
     precipitation: int
 
 
+_weather_cache: Optional[Tuple[float, List[DayWeather]]] = None
+WEATHER_CACHE_TTL_SECONDS = 600
+
+
 def fetch_mizhhiria_weather() -> List[DayWeather]:
-    # Using today's date for sinoptik URL or default route
+    global _weather_cache
+    now = time.time()
+    if _weather_cache is not None:
+        cached_time, cached_days = _weather_cache
+        if now - cached_time < WEATHER_CACHE_TTL_SECONDS:
+            return cached_days
+
     tz = timezone(timedelta(hours=2))
     today_str = datetime.now(tz).strftime("%Y-%m-%d")
     url = f"https://sinoptik.ua/pohoda/mizhhirskyi-raion-mizhhiria/{today_str}"
@@ -63,7 +74,6 @@ def fetch_mizhhiria_weather() -> List[DayWeather]:
             verbal = item.get("verbal", {})
             summary = str(verbal.get("generic", "Без описів"))
             
-            # extract wind and precipitation from first hour or average
             hours = item.get("hours", [])
             wind = 0.0
             precip = 0
@@ -83,6 +93,7 @@ def fetch_mizhhiria_weather() -> List[DayWeather]:
                     precipitation=precip,
                 )
             )
+        _weather_cache = (now, results)
         return results
     except Exception:
         return []
@@ -90,13 +101,13 @@ def fetch_mizhhiria_weather() -> List[DayWeather]:
 
 def format_weather_text(weather_days: List[DayWeather]) -> str:
     if not weather_days:
-        return "🌤️ Погода у Міжгір'ї: ⚠️ Не вдалося отримати прогноз"
+        return "🌤️ *Прогноз погоди (Міжгір'я):* ⚠️ Не вдалося отримати прогноз"
     
-    lines = ["🌤️ **Прогноз погоди (Міжгір'я):**"]
+    lines = ["🌤️ *Прогноз погоди (Міжгір'я):*"]
     for day in weather_days:
         t_sign_min = "+" if day.temp_min > 0 else ""
         t_sign_max = "+" if day.temp_max > 0 else ""
         lines.append(
-            f"📅 `{day.date}`: {t_sign_min}{day.temp_min}°C … {t_sign_max}{day.temp_max}°C, вітер {day.wind_speed} м/с"
+            f"• `{day.date}`: {t_sign_min}{day.temp_min}°C … {t_sign_max}{day.temp_max}°C, вітер {day.wind_speed} м/с"
         )
     return "\n".join(lines)

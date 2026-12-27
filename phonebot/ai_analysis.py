@@ -1,15 +1,25 @@
 import json
 import urllib.error
 import urllib.request
-from typing import Optional
+
 from phonebot.quotes import Quote
 
 
-def generate_price_commentary(brent: Optional[Quote], btc: Optional[Quote], api_key: str) -> str:
+def generate_price_commentary(
+    brent: Quote | None, btc: Quote | None, api_key: str
+) -> str:
     # Fallback template if no API key or API call fails
-    brent_trend = "стабільна" if brent and abs(brent.change_percent) < 0.5 else ("зростає" if brent and brent.change_percent > 0 else "знижується")
-    btc_trend = "стабільний" if btc and abs(btc.change_percent) < 0.5 else ("зростає" if btc and btc.change_percent > 0 else "падає")
-    
+    brent_trend = (
+        "стабільна"
+        if brent and abs(brent.change_percent) < 0.5
+        else ("зростає" if brent and brent.change_percent > 0 else "знижується")
+    )
+    btc_trend = (
+        "стабільний"
+        if btc and abs(btc.change_percent) < 0.5
+        else ("зростає" if btc and btc.change_percent > 0 else "падає")
+    )
+
     fallback = (
         f"💡 **Аналітика ринку:** Нафта Brent {brent_trend} на тлі поточного балансу попиту та пропозиції, "
         f"а Bitcoin {btc_trend} через волатильність криптовалютного ринку."
@@ -25,13 +35,7 @@ def generate_price_commentary(brent: Optional[Quote], btc: Optional[Quote], api_
     )
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
-    payload = {
-        "contents": [
-            {
-                "parts": [{"text": prompt}]
-            }
-        ]
-    }
+    payload = {"contents": [{"parts": [{"text": prompt}]}]}
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
