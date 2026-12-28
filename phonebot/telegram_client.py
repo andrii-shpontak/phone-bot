@@ -54,8 +54,12 @@ class TelegramClient:
                         "description": "hardware",
                     },
                     {
-                        "command": "overview",
-                        "description": "overview",
+                        "command": "weather",
+                        "description": "weather",
+                    },
+                    {
+                        "command": "markets",
+                        "description": "markets",
                     },
                 ]
             },

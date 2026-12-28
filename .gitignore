@@ -1,3 +1,4 @@
 .env
 __pycache__/
 *.log
+battery_state.json

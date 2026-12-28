@@ -2,6 +2,14 @@
 
 Telegram bot for monitoring system status, market quotes (Brent, Bitcoin), and weather forecasts with AI commentary.
 
+## Commands
+
+- `/hardware` — battery, RAM, disk, load
+- `/weather` — weather forecast
+- `/markets` — Brent, Bitcoin and AI commentary
+
+The bot checks the battery every 10 minutes, logs every check to `battery.log`, and sends one-time alerts at 20/15/10% while discharging and 80/90/100% while charging. Sent thresholds are stored in `battery_state.json`.
+
 ## Setup & Running
 
 1. Create `.env` file in the root directory with:
@@ -30,5 +38,6 @@ python -m unittest discover -s tests -v
    mkdir -p ~/.termux/boot
    cp scripts/termux_boot.sh ~/.termux/boot/phone-bot.sh
    chmod +x ~/.termux/boot/phone-bot.sh
+   chmod +x ~/phone-bot/watchdog.sh
    ```
-4. Now after phone reboot, Termux:Boot will automatically start the bot in the background with wake lock.
+4. Now after phone reboot, Termux:Boot will automatically start the watchdog and bot in the background with wake lock.
