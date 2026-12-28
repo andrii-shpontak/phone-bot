@@ -61,6 +61,10 @@ class TelegramClient:
                         "command": "markets",
                         "description": "markets",
                     },
+                    {
+                        "command": "battery",
+                        "description": "battery",
+                    },
                 ]
             },
         )

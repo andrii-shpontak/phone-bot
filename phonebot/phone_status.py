@@ -19,6 +19,31 @@ def run_command(args: list[str], timeout: int = 10) -> str:
         return ""
 
 
+def get_phone_uptime_minutes() -> int | None:
+    output = run_command(["uptime"])
+    if not output:
+        return None
+    match = re.search(r"up\s+(.+?),\s+\d+\s+users?", output)
+    if not match:
+        match = re.search(r"up\s+(.+?),\s+load average", output)
+    if not match:
+        return None
+    part = match.group(1).strip()
+    minutes = 0
+    days_match = re.search(r"(\d+)\s+days?", part)
+    if days_match:
+        minutes += int(days_match.group(1)) * 24 * 60
+    hours_match = re.search(r"(\d+):(\d+)", part)
+    if hours_match:
+        minutes += int(hours_match.group(1)) * 60 + int(hours_match.group(2))
+    mins_match = re.search(r"(\d+)\s+min", part)
+    if mins_match:
+        minutes += int(mins_match.group(1))
+    if minutes > 0:
+        return minutes
+    return None
+
+
 def get_phone_status_text() -> str:
     lines = []
     

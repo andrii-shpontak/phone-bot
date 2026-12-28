@@ -5,10 +5,11 @@ Telegram bot for monitoring system status, market quotes (Brent, Bitcoin), and w
 ## Commands
 
 - `/hardware` — battery, RAM, disk, load
+- `/battery` — current battery state and 24h stats from `battery.log`
 - `/weather` — weather forecast
 - `/markets` — Brent, Bitcoin and AI commentary
 
-The bot checks the battery every 10 minutes, logs every check to `battery.log`, and sends one-time alerts at 20/15/10% while discharging and 80/90/100% while charging. Sent thresholds are stored in `battery_state.json`.
+The bot checks the battery every 10 minutes, logs every check to `battery.log`, and sends one-time alerts at 20/15/10% while discharging and 80/90/100% while charging. It also alerts once when the battery exceeds 40°C while charging. Sent thresholds are stored in `battery_state.json`. On startup the bot sends a message with the phone uptime.
 
 ## Setup & Running
 

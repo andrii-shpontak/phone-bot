@@ -2,9 +2,13 @@ import time
 from pathlib import Path
 
 from phonebot.ai_analysis import generate_price_commentary
-from phonebot.battery import BATTERY_CHECK_INTERVAL_SECONDS, check_battery
+from phonebot.battery import (
+    BATTERY_CHECK_INTERVAL_SECONDS,
+    check_battery,
+    format_battery_report,
+)
 from phonebot.config import get_settings
-from phonebot.phone_status import get_phone_status_text
+from phonebot.phone_status import get_phone_status_text, get_phone_uptime_minutes
 from phonebot.quotes import fetch_yahoo_quote, format_quote_text
 from phonebot.telegram_client import TelegramClient
 from phonebot.weather import fetch_mizhhiria_weather, format_weather_text
@@ -26,6 +30,15 @@ def handle_hardware_command(client: TelegramClient, chat_id: str) -> None:
         text = f"⚙️ Hardware status failed: {error}"
     client.send_message(text, chat_id=chat_id)
     log("Replied to /hardware")
+
+
+def handle_battery_command(client: TelegramClient, chat_id: str) -> None:
+    try:
+        text = format_battery_report(BATTERY_LOG_PATH)
+    except Exception as error:
+        text = f"🔋 Battery report failed: {error}"
+    client.send_message(text, chat_id=chat_id)
+    log("Replied to /battery")
 
 
 def handle_weather_command(client: TelegramClient, chat_id: str) -> None:
@@ -67,15 +80,34 @@ def handle_markets_command(client: TelegramClient, chat_id: str, gemini_key: str
 
 def run_battery_check(client: TelegramClient) -> None:
     try:
-        message = check_battery(
+        messages = check_battery(
             BATTERY_STATE_PATH,
             BATTERY_LOG_PATH,
             lambda text: client.send_message(text),
         )
-        if message:
+        for message in messages:
             log(f"Battery notification sent: {message}")
     except Exception as error:
         log(f"Battery check failed: {error}")
+
+
+def notify_startup(client: TelegramClient) -> None:
+    try:
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        uptime_minutes = get_phone_uptime_minutes()
+        lines = [f"🤖 Bot started at {stamp}"]
+        if uptime_minutes is not None:
+            if uptime_minutes < 10:
+                lines.append(f"Phone rebooted (uptime {uptime_minutes} min)")
+            else:
+                days, rem_minutes = divmod(uptime_minutes, 24 * 60)
+                hours, minutes = divmod(rem_minutes, 60)
+                uptime_text = f"{days}d {hours}h {minutes}m" if days else f"{hours}h {minutes}m"
+                lines.append(f"Phone uptime: {uptime_text}")
+        client.send_message("\n".join(lines))
+        log("Startup notification sent")
+    except Exception as error:
+        log(f"Startup notification failed: {error}")
 
 
 def main() -> None:
@@ -85,6 +117,8 @@ def main() -> None:
 
     client = TelegramClient(settings.telegram_token, settings.telegram_chat_id)
     log("Phone bot started")
+
+    notify_startup(client)
 
     try:
         client.set_commands()
@@ -128,6 +162,11 @@ def main() -> None:
                     handle_hardware_command(client, chat_id)
                 except Exception as error:
                     log(f"Hardware command failed: {error}")
+            elif cmd == "/battery":
+                try:
+                    handle_battery_command(client, chat_id)
+                except Exception as error:
+                    log(f"Battery command failed: {error}")
             elif cmd == "/weather":
                 try:
                     handle_weather_command(client, chat_id)
