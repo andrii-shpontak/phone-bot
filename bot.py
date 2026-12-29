@@ -13,6 +13,7 @@ from phonebot.quotes import fetch_yahoo_quote, format_quote_text
 from phonebot.telegram_client import TelegramClient
 from phonebot.weather import fetch_mizhhiria_weather, format_weather_text
 
+# Resolve runtime state files relative to the project directory.
 BASE_DIR = Path(__file__).resolve().parent
 BATTERY_STATE_PATH = BASE_DIR / "battery_state.json"
 BATTERY_LOG_PATH = BASE_DIR / "battery.log"
