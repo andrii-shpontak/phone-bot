@@ -10,6 +10,7 @@ class Settings:
     gemini_api_key: str
 
 
+# Minimal .env loader that never overrides existing environment variables.
 def load_env(path: Path) -> None:
     if not path.exists():
         return
